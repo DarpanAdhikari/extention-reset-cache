@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "URL Reset Tool",
+  "version": "1.0",
+  "description": "Clear cache, storage, and service workers for any URL — fix infinite reload loops instantly",
+  "permissions": [
+    "browsingData",
+    "tabs"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "URL Reset Tool"
+  }
+}

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>URL Reset Tool</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@600;800&display=swap');
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #1e1e2e;
+      --accent: #00ff88;
+      --accent-dim: rgba(0, 255, 136, 0.12);
+      --accent-glow: rgba(0, 255, 136, 0.35);
+      --danger: #ff4466;
+      --danger-dim: rgba(255, 68, 102, 0.12);
+      --text: #e8e8f0;
+      --muted: #5a5a7a;
+      --mono: 'JetBrains Mono', monospace;
+      --display: 'Syne', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--mono);
+      background: var(--bg);
+      color: var(--text);
+      width: 320px;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+      flex-shrink: 0;
+    }
+    .title {
+      font-family: var(--display);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text);
+    }
+    .subtitle {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-left: 16px;
+    }
+
+    /* Body */
+    .body {
+      padding: 14px 16px;
+    }
+
+    /* URL input area */
+    .input-label {
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .input-wrap {
+      position: relative;
+    }
+    .url-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 36px 9px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .url-input::placeholder { color: var(--muted); }
+    .url-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+    .clear-btn {
+      position: absolute;
+      right: 8px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: var(--muted); cursor: pointer;
+      font-size: 14px; line-height: 1;
+      padding: 2px;
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s;
+    }
+    .url-input:not(:placeholder-shown) ~ .clear-btn { opacity: 1; }
+    .clear-btn:hover { color: var(--text); }
+
+    /* Origin preview */
+    .origin-preview {
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--accent);
+      min-height: 14px;
+      padding-left: 2px;
+      transition: opacity 0.2s;
+    }
+    .origin-preview.hidden { opacity: 0; }
+
+    /* Options */
+    .options-label {
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 12px 0 8px;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 7px 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .option:hover { border-color: #2e2e4e; }
+    .option.checked {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .option input[type="checkbox"] { display: none; }
+    .check-icon {
+      width: 12px; height: 12px;
+      border: 1.5px solid var(--muted);
+      border-radius: 3px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .option.checked .check-icon {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .check-icon::after {
+      content: '';
+      width: 5px; height: 3px;
+      border-left: 1.5px solid var(--bg);
+      border-bottom: 1.5px solid var(--bg);
+      transform: rotate(-45deg) translateY(-1px);
+      display: none;
+    }
+    .option.checked .check-icon::after { display: block; }
+    .option-text {
+      font-size: 10px;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .option-text span {
+      display: block;
+      font-size: 8.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Reset button */
+    .reset-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      border-radius: 6px;
+      font-family: var(--display);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: opacity 0.15s, box-shadow 0.15s, transform 0.1s;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .reset-btn:hover {
+      opacity: 0.9;
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+    .reset-btn:active { transform: scale(0.98); }
+    .reset-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Status */
+    .status {
+      margin-top: 10px;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      display: none;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.5;
+    }
+    .status.success {
+      display: flex;
+      background: var(--accent-dim);
+      border: 1px solid rgba(0, 255, 136, 0.25);
+      color: var(--accent);
+    }
+    .status.error {
+      display: flex;
+      background: var(--danger-dim);
+      border: 1px solid rgba(255, 68, 102, 0.25);
+      color: var(--danger);
+    }
+    .status-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+
+    /* Footer */
+    .footer {
+      padding: 8px 16px 10px;
+      border-top: 1px solid var(--border);
+      font-size: 9px;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="dot"></div>
+      <div class="title">URL Reset Tool</div>
+    </div>
+    <div class="subtitle">Fix infinite reload &amp; stale cache</div>
+  </div>
+
+  <div class="body">
+    <div class="input-label">Target URL</div>
+    <div class="input-wrap">
+      <input
+        class="url-input"
+        id="url-input"
+        type="url"
+        placeholder="https://myapp.com/ledger"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="clear-btn" id="clear-btn" title="Clear">✕</button>
+    </div>
+    <div class="origin-preview hidden" id="origin-preview"></div>
+
+    <div class="options-label">Clear Options</div>
+    <div class="options-grid" id="options-grid">
+      <label class="option checked" data-key="cache">
+        <input type="checkbox" checked />
+        <div class="check-icon"></div>
+        <div class="option-text">Cache<span>HTTP cache</span></div>
+      </label>
+      <label class="option checked" data-key="serviceWorkers">
+        <input type="checkbox" checked />
+        <div class="check-icon"></div>
+        <div class="option-text">Service Worker<span>Unregisters SW</span></div>
+      </label>
+      <label class="option checked" data-key="localStorage">
+        <input type="checkbox" checked />
+        <div class="check-icon"></div>
+        <div class="option-text">LocalStorage<span>App state</span></div>
+      </label>
+      <label class="option checked" data-key="cacheStorage">
+        <input type="checkbox" checked />
+        <div class="check-icon"></div>
+        <div class="option-text">Cache API<span>PWA cache</span></div>
+      </label>
+      <label class="option" data-key="cookies">
+        <input type="checkbox" />
+        <div class="check-icon"></div>
+        <div class="option-text">Cookies<span>Logs you out</span></div>
+      </label>
+      <label class="option checked" data-key="indexedDB">
+        <input type="checkbox" checked />
+        <div class="check-icon"></div>
+        <div class="option-text">IndexedDB<span>DB storage</span></div>
+      </label>
+    </div>
+
+    <button class="reset-btn" id="reset-btn" disabled>Reset Site</button>
+
+    <div class="status" id="status">
+      <span class="status-icon" id="status-icon"></span>
+      <span id="status-text"></span>
+    </div>
+  </div>
+
+  <div class="footer">Only browser-side state is cleared &nbsp;·&nbsp; Server is unaffected</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
